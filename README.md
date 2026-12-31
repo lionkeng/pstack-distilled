@@ -165,7 +165,7 @@ node --disable-warning=ExperimentalWarning --test --test-concurrency=2 skills/st
 
 The [test workflow](.github/workflows/test.yml) also runs the corpus,
 plain-TLC, configuration fuzz, and differential suites. It copies the
-generated scripts into a temporary directory and installs their test
+generated scripts and references into a temporary directory and installs their test
 dependencies with `tests/runtime/statechart-deps/bun.lock`. Keep that lock
 compatible with the generated statechart `package.json`. Required live
 tests must have Java and TLC available. A skipped live test is incomplete
@@ -173,7 +173,7 @@ verification.
 
 CI runs the offline Lean 4 tests against recorded facts. It does not install
 Lean. When upstream changes `scripts/lean/`, install the pinned Lean release.
-In a copy of `skills/statechart/scripts`, set `LEAN_SYSROOT` to its root and run
+In the `scripts` folder of a copy of `skills/statechart`, set `LEAN_SYSROOT` to its root and run
 `test/lean-live.test.ts`.
 
 When upstream changes a corrected passage, inspect the failed exact rule.

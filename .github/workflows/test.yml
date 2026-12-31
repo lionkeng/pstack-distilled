@@ -115,7 +115,7 @@ jobs:
           test -x "$JAVA"
           test -s "$TLA2TOOLS"
           statechart_test_dir=$(mktemp -d "$RUNNER_TEMP/statechart-tests.XXXXXX")
-          cp -R skills/statechart/scripts "$statechart_test_dir/scripts"
+          cp -R skills/statechart/scripts skills/statechart/references "$statechart_test_dir/"
           cp tests/runtime/statechart-deps/bun.lock "$statechart_test_dir/scripts/bun.lock"
           cd "$statechart_test_dir/scripts"
           bun install --frozen-lockfile --ignore-scripts
