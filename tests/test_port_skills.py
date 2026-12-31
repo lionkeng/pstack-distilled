@@ -132,85 +132,78 @@ If the line is missing, use `claude-opus-9-xhigh`.
             self.assertIn("use `available-model`", generated)
 
 
-class CheckPlanTest(unittest.TestCase):
-    LOOP_LINE = "- [ ] On the operator's go, arm the audit tick as `/loop 1h` with the tick prompt below.\n"
-
-    def _port_poteto_fixture(self, root: Path, plan_text: str) -> Path:
-        source = root / "pstack"
-        skill = source / "skills" / "poteto-mode"
-        playbooks = skill / "playbooks"
-        scripts = skill / "scripts"
-        playbooks.mkdir(parents=True)
-        scripts.mkdir(parents=True)
-        (skill / "SKILL.md").write_text(
-            """---
-name: poteto-mode
-description: Apply poteto-mode when requested.
----
-
-# Poteto mode
-
-Portable body.
-""",
-            encoding="utf-8",
-        )
-        (playbooks / "opening-a-pr.md").write_text(
-            "**PRs.** Run `/deslop` from `cursor-team-kit` over the diff before commit. "
-            "Run `/no-comments` before review. Write every PR title, PR description, and "
-            "commit body with `/technical-writing`, then apply `/unslop`. Apply every "
-            "technical-writing layer except Diátaxis. Use one word for each action, keep "
-            "articles, and avoid `-ing` when a plain verb works.\n",
-            encoding="utf-8",
-        )
-        (playbooks / "multi-phase-plan.md").write_text(plan_text, encoding="utf-8")
-        (scripts / "check-plan.mjs").write_text(
-            'const PROGRAM_MARKERS = ["git show origin/main:", "/loop 1h", "status message"];\n',
-            encoding="utf-8",
-        )
-        output = root / "skills"
-        port_module.port_skills(source, output, PROJECT_ROOT / "porting" / "rewrites.json")
-        return output
-
-    def test_new_poteto_phrases_and_check_plan_context(self) -> None:
+class PotetoPhraseTest(unittest.TestCase):
+    def test_companion_plugin_and_loop_phrases_become_portable(self) -> None:
         with tempfile.TemporaryDirectory(prefix="pstack-port-test-") as temporary:
-            output = self._port_poteto_fixture(
-                Path(temporary),
-                "Ten lanes at the PR head drive the real surface through its control skill, on "
-                "the `swarm workers` model (default `grok-4.7-xhigh-fast`).\n"
-                "**Control skill.** Pick it by surface. Browser, Electron, and web UIs use "
-                "`control-ui` from `cursor-team-kit`. CLIs and TUIs use `control-cli` from "
-                "`cursor-team-kit`. Native mobile uses whatever simulator-driving skill the repo "
-                "has. A PR that touches two surfaces gets lanes on both. A surface with no control "
-                "skill is a risk in Appendix C, and its live block still names how each lane drives "
-                'it.\n```pstack-plan-context\n{"audit":{"mode":"poll"}}\n```\nUse "recurring" when available.\n' + self.LOOP_LINE,
+            root = Path(temporary)
+            skill = root / "pstack" / "skills" / "poteto-mode"
+            playbooks = skill / "playbooks"
+            playbooks.mkdir(parents=True)
+            (skill / "SKILL.md").write_text(
+                "---\nname: poteto-mode\ndescription: Apply this mode.\n---\n\n# Poteto mode\n\nPortable body.\n",
+                encoding="utf-8",
             )
-            opening = (output / "poteto-mode" / "playbooks" / "opening-a-pr.md").read_text(
-                encoding="utf-8"
+            (playbooks / "opening-a-pr.md").write_text(
+                "Run `/deslop` from `cursor-team-kit` over the diff before commit.\n", encoding="utf-8"
             )
-            plan = (output / "poteto-mode" / "playbooks" / "multi-phase-plan.md").read_text(
-                encoding="utf-8"
+            (playbooks / "feature.md").write_text(
+                "Drive the real surface through its control skill under `/loop`, with your "
+                "configured feature model (default `claude-opus-5-5-xhigh-fast`).\n",
+                encoding="utf-8",
             )
-            checker = (output / "poteto-mode" / "scripts" / "check-plan.mjs").read_text(
-                encoding="utf-8"
+            output = root / "skills"
+            port_module.port_skills(root / "pstack", output, PROJECT_ROOT / "porting" / "rewrites.json")
+            converted = output / "poteto-mode" / "playbooks"
+            self.assertEqual(
+                (converted / "opening-a-pr.md").read_text(encoding="utf-8"),
+                "Apply an available prose-cleanup workflow over the diff before commit.\n",
             )
-            self.assertNotIn("cursor-team-kit", opening)
-            self.assertNotIn("optional companion tooling", opening)
-            self.assertIn("available prose-cleanup workflow", opening)
-            self.assertNotIn("control skill", plan.lower())
-            self.assertNotIn("cursor-team-kit", plan)
-            self.assertNotIn("optional companion tooling", plan)
-            self.assertIn("Verification harness.", plan)
-            self.assertIn("through its verification harness", plan)
-            self.assertIn("(default `auto`)", plan)
-            self.assertIn("pstack-plan-context", plan)
-            self.assertIn('const PROGRAM_MARKERS = ["status message"];', checker)
-            self.assertNotIn("/loop", checker)
+            self.assertEqual(
+                (converted / "feature.md").read_text(encoding="utf-8"),
+                "Drive the real surface through its verification harness using the host's "
+                "recurring-run capability, with your configured feature model (default `auto`).\n",
+            )
 
-    def test_plan_template_without_source_and_cadence_context_is_rejected(self) -> None:
+
+class SetupPstackTest(unittest.TestCase):
+    def test_each_panel_entry_keeps_its_seat_whatever_model_upstream_names(self) -> None:
         with tempfile.TemporaryDirectory(prefix="pstack-port-test-") as temporary:
-            with self.assertRaises(port_module.PortError) as raised:
-                self._port_poteto_fixture(Path(temporary), "Arm the audit tick by hand.\n")
-            self.assertIn("lacks the source and cadence context", str(raised.exception))
+            root = Path(temporary)
+            skill = root / "pstack" / "skills" / "setup-pstack"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text(
+                "---\nname: setup-pstack\ndescription: Configure models.\n---\n\n# Setup pstack\n\n"
+                "```\n"
+                "feature, refactoring: claude-opus-5-5-xhigh-fast\n"
+                "arena runners: claude-fable-9-high, claude-opus-9-high-fast, gemini-9-xhigh\n"
+                "arena cross-judge pool: claude-opus-9-high-fast, gemini-9-xhigh\n"
+                "```\n",
+                encoding="utf-8",
+            )
+            output = root / "skills"
+            port_module.port_skills(root / "pstack", output, PROJECT_ROOT / "porting" / "rewrites.json")
+            generated = (output / "setup-pstack" / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("\nfeature, refactoring: auto\n", generated)
+            self.assertIn("\narena runners: auto, auto, auto\n", generated)
+            self.assertIn("\narena cross-judge pool: auto, auto\n", generated)
+
+
+class GeneratedRoutingTest(unittest.TestCase):
+    def test_generated_skills_route_by_role_without_vendor_names(self) -> None:
+        for name in ("setup-pstack", "poteto-mode", "arena", "swarm"):
+            with self.subTest(skill=name):
+                text = (PROJECT_ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+                self.assertNotRegex(text, r"Opus|Fable|Gemini|Grok|available-model")
+                self.assertIn("`auto`", text)
+
+    def test_worker_rules_stop_at_the_authorization_boundary(self) -> None:
+        text = (PROJECT_ROOT / "skills/poteto-mode/worker.md").read_text(encoding="utf-8")
+        self.assertIn("an action outside the operator's stated scope or the host's authorization rules", text)
+
+    def test_reflect_reads_only_an_exposed_record(self) -> None:
+        text = (PROJECT_ROOT / "skills/reflect/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("If the host explicitly exposes a record of this conversation, use only that record", text)
+        self.assertNotIn("Read the whole conversation record", text)
 
 
 class SkillOverrideTest(unittest.TestCase):

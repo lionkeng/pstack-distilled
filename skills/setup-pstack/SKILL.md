@@ -28,7 +28,9 @@ Use the host's model inventory if it exposes one. Confirm every explicit model I
 
 ### 2. Load current state
 
-The default role-to-model mapping is the file shape shown in step 5 below. If `.pstack/models.md` already exists, read it and treat its `# budget` line and its role values as the current choices. Otherwise start from those defaults. A line whose role is not in step 5, such as `how critics`, is from a retired role. Drop it.
+The default role-to-model mapping is the file shape shown in step 5 below. If `.pstack/models.md` already exists, read it and treat its `# budget` line and its role values as the current choices. Otherwise start from those defaults. A line whose role is not in step 5, such as `hardest tasks`, `architect runners`, `reflect tooling`, or `why investigators`, is from a retired role. Drop it.
+
+Every other value is the user's choice and stays, including every `inherit-parent` or `auto` value.
 
 ### 3. Budget, map, and confirm
 
@@ -36,7 +38,7 @@ The default role-to-model mapping is the file shape shown in step 5 below. If `.
 
 **(b) Apply it.** Keep confirmed model IDs unchanged. Set effort through the host's documented control when it exists; never edit an ID to guess an effort level, speed, or family. `auto` and `inherit-parent` keep the parent model and its default effort. Record the choice in the configuration file only when the host can apply it.
 
-**(c) Show the roles and confirm.** Show every role and its configured ID or `auto`. Offer only confirmed available IDs, `auto`, and `inherit-parent`. For panel roles, each entry is one seat. Order the cross-judge pool by preference; prefer a different family only when the host explicitly identifies families. If it does not, an independent judge on the parent model is valid. Drop retired role lines and tell the user which ones changed.
+**(c) Show the roles and confirm.** Show every role and its configured ID or `auto`, and list each retired line step 2 dropped. Offer only confirmed available IDs, `auto`, and `inherit-parent`. For the panel roles (`arena runners`, `interrogate reviewers`), each entry is one seat. `arena cross-judge pool` is also a list, but Arena runs one judge, so order it by preference. Prefer a different vendor only when the host explicitly identifies vendors. If it does not, an independent judge on the parent model is valid.
 
 ### 4. Validate
 
@@ -52,25 +54,17 @@ description: pstack per-role model choices (overrides skill defaults)
 schema-version: 1
 ---
 # pstack model configuration. One line per role. Delete a line to fall back to the skill default.
-# `inherit-parent` or `auto` as a value: the role runs on the parent chat model (leave the model unset on the delegation call). Alias entries in a panel list still count toward its fan-out.
+# `inherit-parent` or `auto` as a value: the role runs on the parent chat model (leave the model unset on the delegation call and spawn `general-purpose`). Alias entries in a panel list still count toward its fan-out.
 # budget: host default
 feature, refactoring: auto
 bug-fix: auto
 perf-issue: auto
 hillclimb: auto
 judgment and prose: auto
-hardest tasks: auto
-how explorer: auto
-how explainer: auto
-why investigators: auto
-why synthesizer: auto
-reflect tooling: auto
-reflect judgment, divergent, synthesizer: auto
-arena runners: auto, auto
+arena runners: auto, auto, auto
 arena cross-judge pool: auto, auto
 swarm workers: auto
-architect runners: auto, auto
-interrogate reviewers: auto, auto
+interrogate reviewers: auto, auto, auto
 ```
 
 ### 6. Confirm

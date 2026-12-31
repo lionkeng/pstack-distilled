@@ -46,7 +46,6 @@ POTETO_COMPATIBILITY = (
 )
 
 EXPLICIT_ACTIVATION_PREFIX = "Explicit request or pstack routing only. "
-CHECK_PLAN_CONTEXT = "pstack-plan-context"
 
 SEMANTIC_REWRITES: Sequence[Tuple[str, str]] = (
     (
@@ -91,52 +90,13 @@ SEMANTIC_REWRITES: Sequence[Tuple[str, str]] = (
         "use the Agent Skills authoring workflow directly; no mining is required.",
     ),
     (
-        "**Control skill.** Pick it by surface. Browser, Electron, and web UIs use `control-ui` from "
-        "`cursor-team-kit`. CLIs and TUIs use `control-cli` from `cursor-team-kit`. Native mobile uses "
-        "whatever simulator-driving skill the repo has. A PR that touches two surfaces gets lanes on "
-        "both. A surface with no control skill is a risk in Appendix C, and its live block still names "
-        "how each lane drives it.",
-        "**Verification harness.** Pick it by surface. Browser, Electron, and web UIs use the project's "
-        "available UI verification harness. CLIs and TUIs use the project's available CLI verification "
-        "harness. Native mobile uses whatever simulator-driving skill the repo has. A PR that touches "
-        "two surfaces gets lanes on both. A surface with no verification harness is a risk in Appendix C, "
-        "and its live block still names how each lane drives it.",
-    ),
-    (
-        "About to `AskQuestion` on",
-        "Before asking the user about",
-    ),
-    (
         "Enumerate the model slugs you can pass to a `Task` subagent in this session",
         "Enumerate the model identifiers the host can assign to delegated workers in this session",
-    ),
-    (
-        "Agent-facing prose also follows the **create-skill** skill (Cursor's built-in for "
-        "authoring SKILL.md files).",
-        "When authoring skills, follow the Agent Skills specification and the host's available "
-        "skill-validation workflow.",
-    ),
-    (
-        "Before commit → the `deslop` skill from the `cursor-team-kit` plugin (`/deslop`).",
-        "Before commit → apply an available prose-cleanup workflow to agent-authored text.",
-    ),
-    (
-        "Shipping UI / IDE / CLI → the matching control skill. `cursor-team-kit` publishes "
-        "`control-cli` (CLIs and TUIs) and `control-ui` (browser / Electron / web UIs).",
-        "Shipping UI / IDE / CLI → use the project's available UI or CLI verification harness.",
     ),
     (
         "Use the **create-skill** skill (Cursor's built-in for authoring SKILL.md files).",
         "Follow the Agent Skills specification and use the host's available skill-authoring and "
         "validation workflow.",
-    ),
-    (
-        "Use Read, Grep, and Glob as needed.",
-        "Use focused file reads, text search, and file discovery as needed.",
-    ),
-    (
-        'Invoke when the user says "reflect" or "/reflect".',
-        'Invoke when the user explicitly says "reflect".',
     ),
     (
         "Shape: one or two questions with 4-6 options each, `allow_multiple: true` for category "
@@ -145,7 +105,7 @@ SEMANTIC_REWRITES: Sequence[Tuple[str, str]] = (
         "questions when the host supports it.",
     ),
     (
-        "Before handing back, spawn a subagent on a different model family from the one that did "
+        "Before handing back, spawn a subagent on another vendor's model than the one that did "
         "the work. Self-review is not a substitute. The subagent reads the audit trail and the "
         "run's transcript, then flags what the user should pay attention to. Not a redo of the "
         "work, a scan for what's suboptimal or risky.",
@@ -174,12 +134,6 @@ SEMANTIC_REWRITES: Sequence[Tuple[str, str]] = (
         "`iOS DeviceSupport`, plus package caches such as pnpm, uv, brew, and yarn. Treat editor "
         "and application state as user data, not cache; delete it only when the user names the "
         "exact product and path and approves after inspection.",
-    ),
-    (
-        "Explore in subagents with `subagent_type: \"poteto-agent\"` and an explicit model per the "
-        "Subagents section",
-        "Explore in delegated workers instructed to read and apply poteto-mode first, with an "
-        "explicit model per the Subagents section",
     ),
     (
         "**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket "
@@ -217,18 +171,6 @@ SEMANTIC_REWRITES: Sequence[Tuple[str, str]] = (
         "workspace's history.",
     ),
     (
-        "Before spawning investigators, list the available MCPs from the Cursor environment. "
-        "Use the available-tools map when present. Otherwise inspect the `mcps/` directory Cursor "
-        "exposes for enabled MCP servers.",
-        "Before delegating investigations, enumerate connected tools and knowledge sources when "
-        "the host exposes discovery. Never probe undocumented host directories. Treat MCP as one "
-        "possible connector protocol rather than a required runtime.",
-    ),
-    (
-        "Open a todolist with one entry per phase before starting.",
-        "Maintain a plan or checklist with one entry per phase before starting.",
-    ),
-    (
         "Open a todolist with one entry per phase before launching anything.",
         "Maintain a plan or checklist with one entry per phase before launching anything.",
     ),
@@ -244,15 +186,13 @@ SEMANTIC_REWRITES: Sequence[Tuple[str, str]] = (
 # earlier would corrupt names such as `agent-transcripts/` before the configured
 # host-path rewrite gets a chance to recognize them.
 POST_SEMANTIC_REWRITES: Sequence[Tuple[str, str]] = (
-    ("default `fast-code-model`", "default `auto`"),
     ("default `judgment-model`", "default `auto`"),
     (
-        "Pick each subagent's reasoning level and fast or standard speed for the job, per the Subagents section",
+        "Pick each subagent's reasoning level for the job, per the Subagents section",
         "Use effort and speed controls only when the host exposes them, per the Subagents section",
     ),
     ("chat UUID", "conversation identifier"),
     ("chat findings by UUID", "conversation findings by their available identifier"),
-    ("transcript path or digest", "conversation-record path or digest"),
     ("full transcript", "full conversation record"),
     ("transcripts", "conversation records"),
     ("transcript", "conversation record"),
@@ -304,24 +244,6 @@ CLEANUP_REWRITES: Sequence[Tuple[str, str]] = (
     ("via the control skill", "with the project's available verification harness"),
     ("the matching control skill", "the project's available verification harness"),
     ("through its control skill", "through its verification harness"),
-    ("the control skill", "the project's available verification harness"),
-    ("<control skill path>", "<verification harness path>"),
-    (
-        "This playbook replaces another host PR-monitoring workflow for these requests, so do "
-        "not route there even though its description matches the same words.",
-        "Use this bundled playbook for these requests rather than a similarly triggered host "
-        "workflow.",
-    ),
-    (
-        "Source control is always available through git and `gh`.",
-        "Local source history is available through git in a checkout. PR discussion is "
-        "available only when `gh` or another source-control connector is configured.",
-    ),
-    (
-        'Or "Not searched. This should not happen because git and `gh` are always expected."',
-        'Or "Not searched. No checkout or source-control connector was available; PR discussion '
-        'is an explicit evidence gap."',
-    ),
     (
         "check them with `git` and `gh`.",
         "check local state with `git` and use `gh` only for GitHub when available; otherwise "
@@ -751,23 +673,6 @@ def _safe_autopilot_merge(text: str) -> str:
     return text.replace(old, new)
 
 
-def _portable_check_plan(text: str) -> str:
-    old = '["git show origin/main:", "/loop 1h", "status message"]'
-    if text.count(old) != 1:
-        raise PortError("check-plan.mjs: expected upstream program markers must occur exactly once")
-    return text.replace(old, '["status message"]')
-
-
-def _require_check_plan_context_in_template(output_root: Path) -> None:
-    poteto = output_root / "poteto-mode"
-    template = poteto / "playbooks" / "multi-phase-plan.md"
-    if not (poteto / "scripts" / "check-plan.mjs").is_file() or not template.is_file():
-        return
-    text = template.read_text(encoding="utf-8")
-    if not all(marker in text for marker in (CHECK_PLAN_CONTEXT, '"poll"', '"recurring"')):
-        raise PortError(f"{template}: converted plan template lacks the source and cadence context")
-
-
 def _copy_resource(
     source: Path,
     destination: Path,
@@ -784,8 +689,6 @@ def _copy_resource(
     else:
         if source.name == "worktree-audit.sh":
             text = _portable_worktree_script(text)
-        if source.name == "check-plan.mjs":
-            text = _portable_check_plan(text)
         if source.parts[-3:] == ("poteto-mode", "playbooks", "autopilot-full.md"):
             text = _safe_autopilot_merge(text)
         if source.suffix.lower() == ".md":
@@ -951,12 +854,6 @@ def port_skills(
             raise PortError(f"{skill_file}: converted description exceeds 1024 characters")
 
         if skill_name == "setup-pstack":
-            model_labels = (
-                "fast-code-model",
-                "deep-code-model",
-                "judgment-model",
-                "independent-review-model",
-            )
             for line in body.splitlines():
                 if line.startswith(
                     (
@@ -965,25 +862,16 @@ def port_skills(
                         "perf-issue:",
                         "hillclimb:",
                         "judgment and prose:",
-                        "hardest tasks:",
-                        "how explorer:",
-                        "how explainer:",
-                        "how critics:",
-                        "why investigators:",
-                        "why synthesizer:",
-                        "reflect tooling:",
-                        "reflect judgment, divergent, synthesizer:",
                         "arena runners:",
                         "arena cross-judge pool:",
                         "swarm workers:",
-                        "architect runners:",
                         "interrogate reviewers:",
                     )
                 ):
-                    value = line.split(":", 1)[1]
-                    count = sum(value.count(label) for label in model_labels)
-                    replacement = ", ".join(["auto"] * max(count, 1))
-                    body = body.replace(line, line.split(":", 1)[0] + ": " + replacement)
+                    # One entry is one seat, whatever model upstream names for it.
+                    role, value = line.split(":", 1)
+                    replacement = ", ".join(["auto"] * len(value.split(",")))
+                    body = body.replace(line, f"{role}: {replacement}")
 
         destination_skill = output_root / skill_name
         destination_skill.mkdir()
@@ -1019,7 +907,6 @@ def port_skills(
     if no_comments.is_dir():
         _port_comment_reviewer(pstack_root, no_comments, rewriter)
     _remove_cross_skill_links(output_root)
-    _require_check_plan_context_in_template(output_root)
     unmatched = rewriter.unmatched()
     if require_rule_matches and unmatched:
         raise PortError(

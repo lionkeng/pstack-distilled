@@ -76,14 +76,6 @@ instructions.
 gate. Unknown mergeability waits for another observation. A stale base
 blocks readiness. Owner approval remains a separate human decision.
 
-Saved multi-phase plans need a `pstack-plan-context` block. Record the
-product trunk separately from the installed instruction paths and their
-content hashes. Choose a recurring host task or bounded active-session
-polling. Validate the plan before arming a task. At execution startup, run
-the checker with `--startup` after creating the progress file and recording
-the recurring handle when needed. The checker verifies local state and
-the declared handle. Verify the host task itself through the host.
-
 ## Upstream sync
 
 Sync upstream and check the result:
@@ -157,10 +149,10 @@ Bun 1.4.2:
 ```sh
 cd skills/poteto-mode/scripts
 bun install --frozen-lockfile
-bun test watch-pr check-plan.test.ts
+bun test watch-pr
 bun run typecheck
 cd ../../..
-bun test tests/runtime/watch-pr-readiness.test.ts tests/runtime/check-plan-portability.test.ts tests/runtime/type-examples.test.ts
+bun test tests/runtime/watch-pr-readiness.test.ts tests/runtime/type-examples.test.ts
 ```
 
 For statechart integration checks, set `JAVA` to a Java executable and
@@ -178,6 +170,11 @@ dependencies with `tests/runtime/statechart-deps/bun.lock`. Keep that lock
 compatible with the generated statechart `package.json`. Required live
 tests must have Java and TLC available. A skipped live test is incomplete
 verification.
+
+CI runs the offline Lean 4 tests against recorded facts. It does not install
+Lean. When upstream changes `scripts/lean/`, install the pinned Lean release.
+In a copy of `skills/statechart/scripts`, set `LEAN_SYSROOT` to its root and run
+`test/lean-live.test.ts`.
 
 When upstream changes a corrected passage, inspect the failed exact rule.
 Remove the rule only if upstream now supplies the correction. Otherwise,

@@ -52,17 +52,16 @@ jobs:
         working-directory: skills/poteto-mode/scripts
         run: bun install --frozen-lockfile
 
-      - name: Test bundled watcher and plan checker
+      - name: Test bundled watcher
         working-directory: skills/poteto-mode/scripts
         run: |
-          bun test watch-pr check-plan.test.ts
+          bun test watch-pr
           bun run typecheck
 
       - name: Test generated runtime and Markdown contracts
         run: >-
           bun test
           tests/runtime/watch-pr-readiness.test.ts
-          tests/runtime/check-plan-portability.test.ts
           tests/runtime/type-examples.test.ts
 
   statechart:
@@ -110,7 +109,7 @@ jobs:
           skills/statechart/scripts/test/cli.test.ts
           tests/runtime/statechart.test.mjs
 
-      - name: Test statechart against live TLC
+      - name: Test statechart against live TLC and recorded Lean facts
         shell: bash
         run: |
           test -x "$JAVA"
@@ -121,4 +120,6 @@ jobs:
           cd "$statechart_test_dir/scripts"
           bun install --frozen-lockfile --ignore-scripts
           node --disable-warning=ExperimentalWarning --test --test-concurrency=2 --test-reporter=spec \
-            test/config-fuzz.test.ts test/corpus.test.ts test/plain-tlc.test.ts test/differential.test.ts
+            test/config-fuzz.test.ts test/corpus.test.ts test/plain-tlc.test.ts test/differential.test.ts \
+            test/lean-attribute.test.ts test/lean-cli.test.ts test/lean-deps.test.ts \
+            test/lean-render.test.ts test/lean-steps.test.ts test/lean-view.test.ts
