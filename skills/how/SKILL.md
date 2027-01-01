@@ -10,12 +10,13 @@ metadata:
 ## Portable execution
 
 Use the host's native planning, user-interaction, and delegation capabilities.
-When delegation or parallel execution is unavailable, perform the same
-independent roles sequentially in the current context and then synthesize.
-When model selection is unavailable, use the current model. Treat model-role
-names as capability labels, not vendor identifiers. Access conversation
-history only when the host explicitly exposes it; otherwise use the current
-conversation and durable repository artifacts.
+If parallel execution is unavailable, run workers one at a time.
+If delegation is unavailable, work inline unless a step requires isolation
+or independent review. Follow that step's fallback instead.
+If model selection is unavailable, use the current model only for roles
+that permit it. Treat model-role names as capability labels, not vendor
+identifiers. Access conversation history only when the host explicitly
+exposes it. Otherwise use the current conversation and durable repository artifacts.
 
 
 Explore the codebase to answer "how does X work?" questions.
@@ -24,7 +25,7 @@ If the scope is ambiguous, state your interpretation and explore. The user can r
 
 ## 1. Explain
 
-Explore and explain in one read-only pass in the current thread. For a broad question, give one read-only delegated worker the user's question and this brief instead:
+Give one read-only worker the user's question and the brief below. Have that worker explore and explain in one pass. Follow the same brief in the current thread only if delegation is unavailable.
 
 > You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase.
 

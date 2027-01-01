@@ -171,7 +171,7 @@
         },
         {
           "from": "After all Phase B candidates complete, spawn one read-only judge from the `arena cross-judge pool` line in `.pstack/models.md`, by default `available-model`, `available-model`. The judge is never from the parent's vendor, and Fable counts as Claude for that check, so use the first entry from another vendor. An `auto` or `inherit-parent` entry is the parent model. If you do not know the parent's model, use the first real slug and say that the vendor check did not run. If the host delegation capability rejects a slug, use the nearest valid slug of the same family, then the next such entry, or skip the judge, and say so. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base.",
-          "to": "After all Phase B candidates complete, spawn one read-only judge from the `arena cross-judge pool` line in `.pstack/models.md`; without a configured pool, use `auto`. Pass `model` only for a confirmed available ID. Prefer a model from another vendor when the host explicitly provides vendor information. Do not infer the vendor from an ID or a role label. If vendor diversity cannot be confirmed, use an independent judge on an available model or the parent model and report that limit. When delegation is unavailable, apply the judge rubric inline. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base."
+          "to": "After Phase B, spawn one read-only judge. The host must confirm that the model is available and has a different vendor from the parent. Never infer the vendor from a model ID.\n\nTry the `arena cross-judge pool` in `.pstack/models.md` in order. Skip `auto` and `inherit-parent` because they select the parent model. If the pool is absent or contains only aliases, check the host's permitted models. Use the first eligible model. If the host rejects it, try the next eligible model.\n\nIf delegation or an eligible model is unavailable, skip Phase C and report that cross-vendor review was unavailable. Continue with your own scoring in Phase D. Otherwise, while you read in Phase D, the judge scores each candidate by path label against each rubric criterion and recommends a base."
         }
       ]
     },
@@ -262,7 +262,7 @@
         },
         {
           "from": "Spawn one delegated worker with `worker role: general-purpose` and read-only access that explores and explains in one pass. Give it the user's question and this brief:",
-          "to": "Explore and explain in one read-only pass in the current thread. For a broad question, give one read-only delegated worker the user's question and this brief instead:"
+          "to": "Give one read-only worker the user's question and the brief below. Have that worker explore and explain in one pass. Follow the same brief in the current thread only if delegation is unavailable."
         },
         {
           "from": "Present the subagent's output. Light edits",
@@ -516,8 +516,8 @@
             "to": "on confirmed different models when available, or independent seats on the parent model, per **arena** Phase B"
           },
           {
-            "from": "from a vendor other than yours, per the **arena** skill's Phase C",
-            "to": "from a confirmed different vendor when available, or an independent seat on the parent model, per **arena** Phase C"
+            "from": "from a vendor other than yours, per the **arena** skill's Phase C (skip the judge when deterministic checks decide the outcome).",
+            "to": "from another vendor per **arena** Phase C. Skip the judge when deterministic checks suffice and the calling skill permits it. If a required judge is unavailable, report the missing review and mark the result inconclusive."
           },
           {
             "from": "runs on `available-model`.",
@@ -578,6 +578,10 @@
         ],
         "worker.md": [
           {
+            "from": "with `<path>` the absolute path of the folder that holds this file.",
+            "to": "with `<path>` the absolute path of this folder in the worker's environment. For a direct playbook delegate, the second line is `Read <path>/SKILL.md in full before starting the task.`"
+          },
+          {
             "from": "Stop only for a deploy, deleted data, a force-push to a shared branch, or a message to someone outside the run.",
             "to": "Stop only for a deploy, deleted data, a force-push to a shared branch, a message to someone outside the run, or an action outside the operator's stated scope or the host's authorization rules."
           }
@@ -592,7 +596,7 @@
       "body": [
         {
           "from": "Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.",
-          "to": "Bundled skills live at `../<name>/SKILL.md` from this file. Give a delegated worker the relevant skill path when needed."
+          "to": "Bundled skills live at `../<name>/SKILL.md` from this file. Use absolute paths the worker can read in its environment."
         },
         {
           "from": "not another host PR-monitoring workflow",
@@ -600,7 +604,7 @@
         },
         {
           "from": "- Starting any agent, whether a delegated worker or a Project worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`.",
-          "to": "- Starting any agent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. A worker may not see the skills loaded in this conversation. Keep the rest of the kickoff to the goal, the task, and the path of any skill the worker needs."
+          "to": "- Starting any agent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. For a direct playbook delegate, the second line is `Read <path>/SKILL.md in full before starting the task.` Then give the goal, the task, and any other skill paths the worker needs."
         },
         {
           "from": "Before commit → prose-cleanup workflow from the available verification tooling plugin.",
@@ -608,7 +612,7 @@
         },
         {
           "from": "**Use `worker role: \"poteto-agent\"` for any subagent you spawn directly inside a playbook step.** The chat that receives `poteto-mode` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own `worker role`. Respect it.",
-          "to": "Give delegated workers the playbook step and relevant skill instructions. The current thread runs the playbook. Routed workflow skills (`interrogate`, `swarm`) define their own delegation needs; follow those instructions."
+          "to": "The current thread runs the playbook. A worker you start directly for a playbook step must read the full mode, including the Principles index, after `worker.md`. If either file is missing, the worker must stop and tell its parent. Routed skills such as `interrogate` and `swarm` define their own worker roles."
         },
         {
           "from": "**Defaults for every delegation call.** `run concurrently when supported`, the least privilege needed for its assigned reads or writes, file pointers not inlined context, and an explicit model per role, Project workers included. `setup-pstack` writes `.pstack/models.md`, whose per-role lines override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model, so omit `model` and spawn `general-purpose`, because `poteto-agent` defaults to Opus 5.5. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`. If the rule has no `# defaults: 3` line, an older setup wrote it. Keep honoring its lines, and tell the user once per session to rerun `setup-pstack`.\n\n- Code, prose, and judgment: `judgment-model`.\n- Trivial mechanical edits: `available-model`.\n- Diverse review and design panels: one runner each on `available-model`, `available-model`, and `available-model`.\n\n**Fable 5.2 is an exception.** It runs outside a panel only when the user named it for this task or two Opus 5.5 xhigh runs of the same brief failed its check. Say which. Difficulty alone never qualifies.\n\n",
@@ -616,7 +620,7 @@
         },
         {
           "from": "**Match the model to the job.** Start from the role's line or default, keep its family, and set the level the job needs. The `setup-pstack` budget sets each role's starting level. Panel seats keep their listed level. Raise any other role one step, up to xhigh, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work. No role runs above xhigh. Opus 5.5 always runs its `-fast` slug. Verification always runs on the `swarm workers` model, `available-model` by default. A Gemini seat runs at `available-model` unless its line names another level. If the host delegation capability rejects a slug, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid slug of the same family, then omit `model`. Say so.",
-          "to": "**Match the model to the job.** Use the host's documented model, effort, and speed controls when available. Do not derive family, effort, or speed from a model ID's spelling. Prefer confirmed vendor diversity for an independent review when the host provides that metadata. Otherwise use an independent reviewer on an available model or the parent model and report the limit. If a configured model is rejected, omit `model`, continue on the parent model, and say so. Never retry an ID the host rejected."
+          "to": "**Match the model to the job.** Use the host's documented model, effort, and speed controls when available. Do not derive family, effort, or speed from a model ID's spelling. For cross-vendor judges, follow **arena** Phase C. Never substitute the parent model for that role. For other roles, if the host rejects a configured model, omit `model`, continue on the parent model, and say so. Never retry an ID the host rejected."
         },
         {
           "from": "A second opinion is the same prompt on another vendor's model.",
@@ -768,7 +772,7 @@
         },
         {
           "from": "**(c) Show the roles and confirm.** Show every role with its model, marking any real slug not in the detected set as needing a choice. Also list each line step 2 dropped. Ask whether to accept as-is or change specific roles, offering the detected models at `xhigh` or below plus `inherit-parent` and `auto` (both mean: this role runs on the parent chat model, which is how Auto users stay on Auto) as the options. Prefer the host's user-interaction capability over free text. For panel roles (arena runners, interrogate reviewers) the value is a list, and one subagent runs per entry, alias entries included, so the list length sets the count. `arena cross-judge pool` is also a list, but Arena runs one judge. It tries only values from a vendor other than the parent's, in list order, so order it by preference. Fable and the other Claude models are one vendor. An `inherit-parent` or `auto` value never judges. `swarm workers` is the default model for every worker unless a race or comparison assigns another model per arm.",
-          "to": "**(c) Show the roles and confirm.** Show every role and its configured ID or `auto`, and list each retired line step 2 dropped. Offer only confirmed available IDs, `auto`, and `inherit-parent`. For the panel roles (`arena runners`, `interrogate reviewers`), each entry is one seat. `arena cross-judge pool` is also a list, but Arena runs one judge, so order it by preference. Prefer a different vendor only when the host explicitly identifies vendors. If it does not, an independent judge on the parent model is valid."
+          "to": "**(c) Show the roles and confirm.** Show every role and its configured ID or `auto`, and list each retired line step 2 dropped. Offer only confirmed available IDs, `auto`, and `inherit-parent`. For the panel roles (`arena runners`, `interrogate reviewers`), each entry is one seat. Order the `arena cross-judge pool` by preference. Arena picks one judge from a confirmed different vendor. Parent aliases cannot judge. With only aliases, Arena checks the host's permitted models. If none qualifies, Arena skips the judge and reports the missing review."
         },
         {
           "from": "Every real slug written must be in the detected set and at `xhigh` or below. `inherit-parent` and `auto` always pass. If a chosen real slug is not available, stop and ask again.",
@@ -799,6 +803,24 @@
     },
     "statechart": {
       "files": {
+        "scripts/lean/run.ts": [
+          {
+            "from": "import { type Facts, shortName, SUPPORTED_LEAN } from \"./ir.ts\";",
+            "to": "import { type Facts, SUPPORTED_LEAN } from \"./ir.ts\";"
+          },
+          {
+            "from": "  const sysroot = process.env.LEAN_SYSROOT;",
+            "to": "  const sysroot = process.env.LEAN_SYSROOT && path.resolve(process.env.LEAN_SYSROOT);"
+          },
+          {
+            "from": "    const env = withBinDir(binDir, process.env);\n    await verifyLeanVersion({",
+            "to": "    const env = withBinDir(binDir, { ...process.env, LEAN_SYSROOT: sysroot });\n    await verifyLeanVersion({"
+          },
+          {
+            "from": "      facts.target === input.theorem ||\n      facts.target.endsWith(`.${input.theorem}`) ||\n      shortName(facts.target) === shortName(input.theorem);",
+            "to": "      facts.target === input.theorem || facts.target.endsWith(`.${input.theorem}`);"
+          }
+        ],
         "scripts/run.ts": [
           {
             "from": "  const { TLA2TOOLS, JAVA } = process.env;\n  if (TLA2TOOLS) return { jar: TLA2TOOLS, java: JAVA || \"java\" };",
@@ -996,8 +1018,12 @@
           "to": "the host's rule files"
         },
         {
+          "from": "Follow the [Eval playbook](../poteto-mode/playbooks/eval.md) of the **poteto-mode** skill for blinding and grading hygiene whenever surviving prose remains to justify.",
+          "to": "Follow the Eval playbook in `../poteto-mode/playbooks/eval.md`. Use a fresh context for each trial, even when trials run one at a time. Never share a context between conditions or with the judge.\n\nPruning requires isolated trials, access to each trial's conversation record for a leak audit, and a blinded judge from another vendor. If any requirement is missing or a run is contaminated, keep all surviving prose. Report the evaluation as inconclusive and stop before Step 4."
+        },
+        {
           "from": "plus a separate judge model from another vendor",
-          "to": "plus an independent judge, from another vendor when the host confirms one"
+          "to": "plus a blinded judge from another vendor selected by **arena** Phase C"
         }
       ]
     }

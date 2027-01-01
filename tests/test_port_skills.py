@@ -200,6 +200,46 @@ class GeneratedRoutingTest(unittest.TestCase):
         text = (PROJECT_ROOT / "skills/poteto-mode/worker.md").read_text(encoding="utf-8")
         self.assertIn("an action outside the operator's stated scope or the host's authorization rules", text)
 
+    def test_direct_delegates_read_worker_then_the_full_mode(self) -> None:
+        for name in ("SKILL.md", "worker.md"):
+            with self.subTest(name=name):
+                text = (PROJECT_ROOT / "skills/poteto-mode" / name).read_text(encoding="utf-8")
+                self.assertRegex(
+                    text,
+                    r"first line.*Read <path>/worker\.md before anything else\..*"
+                    r"direct playbook delegate.*second line.*Read <path>/SKILL\.md in full",
+                )
+
+    def test_how_delegates_one_pass_even_for_narrow_questions(self) -> None:
+        text = (PROJECT_ROOT / "skills/how/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("one read-only worker", text)
+        self.assertIn("in the current thread only if delegation is unavailable", text)
+        self.assertIn("Do not substantially rewrite it", text)
+        self.assertNotIn("For a broad question", text)
+
+    def test_no_prose_requires_isolation_before_pruning(self) -> None:
+        text = (PROJECT_ROOT / "skills/no-prose/SKILL.md").read_text(encoding="utf-8")
+        self.assertNotIn("sequentially in the current context", text)
+        self.assertIn("3 fresh isolated replicates per condition", text)
+        self.assertIn("a fresh context for each trial", text)
+        self.assertIn("keep all surviving prose", text)
+        self.assertIn("a blinded judge from another vendor", text)
+        self.assertIn("stop before Step 4", text)
+
+    def test_arena_cannot_substitute_a_parent_or_inline_judge(self) -> None:
+        arena = (PROJECT_ROOT / "skills/arena/SKILL.md").read_text(encoding="utf-8")
+        phase = arena.split("## Phase C:")[1].split("## Phase D:")[0]
+        self.assertIn("a different vendor from the parent", phase)
+        self.assertIn("Skip `auto` and `inherit-parent`", phase)
+        self.assertIn("skip Phase C", phase)
+        self.assertIn("cross-vendor review was unavailable", phase)
+        self.assertNotIn("apply the judge rubric inline", phase)
+        setup = (PROJECT_ROOT / "skills/setup-pstack/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("Parent aliases cannot judge", setup)
+        playbook = (PROJECT_ROOT / "skills/poteto-mode/playbooks/eval.md").read_text(encoding="utf-8")
+        self.assertNotIn("independent seat on the parent model", playbook)
+        self.assertIn("**arena** Phase C", playbook)
+
     def test_reflect_reads_only_an_exposed_record(self) -> None:
         text = (PROJECT_ROOT / "skills/reflect/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("If the host explicitly exposes a record of this conversation, use only that record", text)

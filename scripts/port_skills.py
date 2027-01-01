@@ -24,12 +24,13 @@ BLOCK_SCALAR_HEADER = re.compile(r"^([|>])([+-])?([1-9])?$")
 PORTABLE_EXECUTION = """## Portable execution
 
 Use the host's native planning, user-interaction, and delegation capabilities.
-When delegation or parallel execution is unavailable, perform the same
-independent roles sequentially in the current context and then synthesize.
-When model selection is unavailable, use the current model. Treat model-role
-names as capability labels, not vendor identifiers. Access conversation
-history only when the host explicitly exposes it; otherwise use the current
-conversation and durable repository artifacts.
+If parallel execution is unavailable, run workers one at a time.
+If delegation is unavailable, work inline unless a step requires isolation
+or independent review. Follow that step's fallback instead.
+If model selection is unavailable, use the current model only for roles
+that permit it. Treat model-role names as capability labels, not vendor
+identifiers. Access conversation history only when the host explicitly
+exposes it. Otherwise use the current conversation and durable repository artifacts.
 """
 POTETO_PERSISTENCE = """## Activation and persistence
 

@@ -20,15 +20,16 @@ opts out.
 ## Portable execution
 
 Use the host's native planning, user-interaction, and delegation capabilities.
-When delegation or parallel execution is unavailable, perform the same
-independent roles sequentially in the current context and then synthesize.
-When model selection is unavailable, use the current model. Treat model-role
-names as capability labels, not vendor identifiers. Access conversation
-history only when the host explicitly exposes it; otherwise use the current
-conversation and durable repository artifacts.
+If parallel execution is unavailable, run workers one at a time.
+If delegation is unavailable, work inline unless a step requires isolation
+or independent review. Follow that step's fallback instead.
+If model selection is unavailable, use the current model only for roles
+that permit it. Treat model-role names as capability labels, not vendor
+identifiers. Access conversation history only when the host explicitly
+exposes it. Otherwise use the current conversation and durable repository artifacts.
 
 
-Bundled skills live at `../<name>/SKILL.md` from this file. Give a delegated worker the relevant skill path when needed.
+Bundled skills live at `../<name>/SKILL.md` from this file. Use absolute paths the worker can read in its environment.
 
 ## Non-negotiables
 
@@ -37,7 +38,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any agent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. A worker may not see the skills loaded in this conversation. Keep the rest of the kickoff to the goal, the task, and the path of any skill the worker needs.
+- Starting any agent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. For a direct playbook delegate, the second line is `Read <path>/SKILL.md in full before starting the task.` Then give the goal, the task, and any other skill paths the worker needs.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
@@ -103,11 +104,11 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-Give delegated workers the playbook step and relevant skill instructions. The current thread runs the playbook. Routed workflow skills (`interrogate`, `swarm`) define their own delegation needs; follow those instructions.
+The current thread runs the playbook. A worker you start directly for a playbook step must read the full mode, including the Principles index, after `worker.md`. If either file is missing, the worker must stop and tell its parent. Routed skills such as `interrogate` and `swarm` define their own worker roles.
 
 **Defaults for every delegation call.** Run workers concurrently when supported, give each only the access its task needs, and provide file pointers and a clear brief. Use `auto` for every role unless `.pstack/models.md`, which `setup-pstack` writes, supplies a model ID confirmed available in this session. `auto` and `inherit-parent` mean omit `model`. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits and verification read `swarm workers`.
 
-**Match the model to the job.** Use the host's documented model, effort, and speed controls when available. Do not derive family, effort, or speed from a model ID's spelling. Prefer confirmed vendor diversity for an independent review when the host provides that metadata. Otherwise use an independent reviewer on an available model or the parent model and report the limit. If a configured model is rejected, omit `model`, continue on the parent model, and say so. Never retry an ID the host rejected.
+**Match the model to the job.** Use the host's documented model, effort, and speed controls when available. Do not derive family, effort, or speed from a model ID's spelling. For cross-vendor judges, follow **arena** Phase C. Never substitute the parent model for that role. For other roles, if the host rejects a configured model, omit `model`, continue on the parent model, and say so. Never retry an ID the host rejected.
 
 You own every subagent's work. Review the diff and write your own summary. For a second opinion, give an independent reviewer the same prompt. Use a confirmed model from another vendor when available, and disclose when both used the parent model.
 

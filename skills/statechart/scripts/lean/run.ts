@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parseFacts } from "./frontends/facts.ts";
-import { type Facts, shortName, SUPPORTED_LEAN } from "./ir.ts";
+import { type Facts, SUPPORTED_LEAN } from "./ir.ts";
 import {
   assertSupportedLean,
   miseLeanTool,
@@ -176,7 +176,7 @@ async function resolveToolchain(input: {
   signal: AbortSignal | undefined;
 }): Promise<Toolchain> {
   const wanted = input.pinnedVersion ? assertSupportedLean(input.pinnedVersion) : SUPPORTED_LEAN;
-  const sysroot = process.env.LEAN_SYSROOT;
+  const sysroot = process.env.LEAN_SYSROOT && path.resolve(process.env.LEAN_SYSROOT);
   if (sysroot) {
     const binDir = path.join(sysroot, "bin");
     const lean = path.join(binDir, binName("lean"));
@@ -184,7 +184,7 @@ async function resolveToolchain(input: {
     if (!fs.existsSync(lean) || !fs.existsSync(lake)) {
       throw new Error(`LEAN_SYSROOT=${sysroot} is missing bin/lean or bin/lake.`);
     }
-    const env = withBinDir(binDir, process.env);
+    const env = withBinDir(binDir, { ...process.env, LEAN_SYSROOT: sysroot });
     await verifyLeanVersion({
       lean,
       env,
@@ -386,9 +386,7 @@ export async function extractFacts(input: {
         : replay;
     const facts = parseFacts(fs.readFileSync(replayFile, "utf8"));
     const targetMatches =
-      facts.target === input.theorem ||
-      facts.target.endsWith(`.${input.theorem}`) ||
-      shortName(facts.target) === shortName(input.theorem);
+      facts.target === input.theorem || facts.target.endsWith(`.${input.theorem}`);
     const fileMatches = path.basename(facts.file) === path.basename(input.file);
     if (!targetMatches || !fileMatches) {
       throw new Error(

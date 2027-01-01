@@ -11,12 +11,13 @@ metadata:
 ## Portable execution
 
 Use the host's native planning, user-interaction, and delegation capabilities.
-When delegation or parallel execution is unavailable, perform the same
-independent roles sequentially in the current context and then synthesize.
-When model selection is unavailable, use the current model. Treat model-role
-names as capability labels, not vendor identifiers. Access conversation
-history only when the host explicitly exposes it; otherwise use the current
-conversation and durable repository artifacts.
+If parallel execution is unavailable, run workers one at a time.
+If delegation is unavailable, work inline unless a step requires isolation
+or independent review. Follow that step's fallback instead.
+If model selection is unavailable, use the current model only for roles
+that permit it. Treat model-role names as capability labels, not vendor
+identifiers. Access conversation history only when the host explicitly
+exposes it. Otherwise use the current conversation and durable repository artifacts.
 
 
 Open a plan or checklist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
@@ -38,7 +39,11 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, spawn one read-only judge from the `arena cross-judge pool` line in `.pstack/models.md`; without a configured pool, use `auto`. Pass `model` only for a confirmed available ID. Prefer a model from another vendor when the host explicitly provides vendor information. Do not infer the vendor from an ID or a role label. If vendor diversity cannot be confirmed, use an independent judge on an available model or the parent model and report that limit. When delegation is unavailable, apply the judge rubric inline. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base.
+After Phase B, spawn one read-only judge. The host must confirm that the model is available and has a different vendor from the parent. Never infer the vendor from a model ID.
+
+Try the `arena cross-judge pool` in `.pstack/models.md` in order. Skip `auto` and `inherit-parent` because they select the parent model. If the pool is absent or contains only aliases, check the host's permitted models. Use the first eligible model. If the host rejects it, try the next eligible model.
+
+If delegation or an eligible model is unavailable, skip Phase C and report that cross-vendor review was unavailable. Continue with your own scoring in Phase D. Otherwise, while you read in Phase D, the judge scores each candidate by path label against each rubric criterion and recommends a base.
 
 ## Phase D: Pick a base
 
