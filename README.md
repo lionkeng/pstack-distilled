@@ -171,10 +171,23 @@ compatible with the generated statechart `package.json`. Required live
 tests must have Java and TLC available. A skipped live test is incomplete
 verification.
 
-CI runs the offline Lean 4 tests against recorded facts. It does not install
+CI runs the Lean 4 tests against recorded facts. It does not install
 Lean. When upstream changes `scripts/lean/`, install the pinned Lean release.
 In the `scripts` folder of a copy of `skills/statechart`, set `LEAN_SYSROOT` to its root and run
 `test/lean-live.test.ts`.
+
+`test/lean-render.test.ts` needs `pele`, `mermaid`, and `jsdom`. When its cache
+is empty, the test installs them with npm, without a lockfile. CI fills that
+cache first from the locks in `tests/runtime/statechart-deps/test-lean-*/`,
+with install scripts disabled. It then runs the tests with npm offline, so a
+missing lock fails the job. Each folder has the name of the cache folder that
+the test uses. When upstream changes a version, the Python suite fails and
+names the folder. Rename the folder, edit its `package.json`, and regenerate
+the lock there:
+
+```sh
+bun install --lockfile-only --ignore-scripts
+```
 
 When upstream changes a corrected passage, inspect the failed exact rule.
 Remove the rule only if upstream now supplies the correction. Otherwise,
