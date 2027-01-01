@@ -11,26 +11,28 @@ metadata:
 ## Portable execution
 
 Use the host's native planning, user-interaction, and delegation capabilities.
-When delegation or parallel execution is unavailable, perform the same
-independent roles sequentially in the current context and then synthesize.
-When model selection is unavailable, use the current model. Treat model-role
-names as capability labels, not vendor identifiers. Access conversation
-history only when the host explicitly exposes it; otherwise use the current
-conversation and durable repository artifacts.
+If parallel execution is unavailable, run workers one at a time.
+If delegation is unavailable, work inline unless a step requires isolation
+or independent review. For such a step, follow its fallback. If it names
+none, do not run the step inline. Report that it did not run.
+If model selection is unavailable, use the current model only for roles
+that permit it. Treat model-role names as capability labels, not vendor
+identifiers. Access conversation history only when the host explicitly
+exposes it. Otherwise use the current conversation and durable repository artifacts.
 
 
 **Before you start or resume work, you rebuild the user's recent working context and hand back a tight capsule of where things stand now and what to do next.**
 
 Keep it tight and on-topic. Read only what the in-scope threads need, then stop.
 
-Your context lives in two records. Your own chat history holds what you did and decided. The shared record holds everything that happened around the same code under other names: the symptoms users keep reporting, the fixes that shipped and got reverted, the errors still firing in prod. That second record is what the **why** skill searches, across source control, the issue tracker, chat and issue channels, long-form docs, and error tracking. A feature with a long bug tail keeps most of its story there, so don't reconstruct it from your conversation records alone.
+Your context lives in two records. Your own chat history holds what you did and decided. The shared record holds everything that happened around the same code under other names: the symptoms users keep reporting, the fixes that shipped and got reverted, the errors still firing in prod. That second record lives in source control, the issue tracker, chat and issue channels, long-form docs, and error tracking. A feature with a long bug tail keeps most of its story there, so don't reconstruct it from your conversation records alone.
 
 Use only conversation history explicitly exposed by the host or supplied by the user. History locations and formats vary by host. If no history capability is available, reconstruct context from the current conversation, a user-supplied digest, git state, pull requests, branches, and durable task artifacts.
 
 1. Classify, then route. For one specific prior conversation, use poteto-mode's `session-pickup` playbook when it is installed. Otherwise reconstruct decisions, open work, and live state inline from the exposed record or a user-supplied digest. Turning habits into a durable skill is `automate-me`. A human-readable summary of your work is a different task. Recall loads working context across recent chats before you act. If the user already gave you a full state capsule (paths, branch, the change), use it and skip the mining.
 2. Lock the scope before searching. Pin the window ("recent" is a real range, default the last 7 days), the topic if named, and the workspace (default the active one. Never read another project's conversation records without being asked). State the scope back. Never quietly turn "all" into "recent N".
 3. Fan out across your chat history. Spawn parallel subagents, each taking a slice of the corpus. Use a confirmed fast, low-cost model when available; otherwise use the parent model. Tell every delegated worker to order candidates by real modification time exposed by the host, never by opaque identifier, and search the topic first and then read only the matching chats and only their relevant regions, and skip the current chat plus obvious noise (subagent, eval, and test chats). Each returns the same schema, one block per chat: topic, the user's goal, decisions, open threads, struggles and corrections, and artifacts (PRs, tickets, branches), each citing the conversation identifier. For one or two chats, skip the fan-out and search directly. The raw conversation records stay in the subagents. The main thread gets only their findings. Use effort and speed controls only when the host exposes them, per the Subagents section of the **poteto-mode** skill.
-4. Sweep the shared record whenever the topic names a feature, file, subsystem, area, or bug. This is the default, not a judgment call, and "my work on X" does not exempt it. Hand it to the **why** skill's source investigators, but steer their question from "why was this built this way" to "what's the current state, what's been tried and didn't hold, and what are users still reporting". Reuse its per-source playbooks, run the investigators in parallel with the chat-history mining, and inherit its posture: one investigator per source, null results are findings, skip an unavailable MCP and say so. Fold what comes back into the brief. Skip this step only for pure activity recall with no named target ("what did I do this week"), where your own history and live state are the entire answer.
+4. Sweep the shared record whenever the topic names a feature, file, subsystem, area, or bug. This is the default, not a judgment call, and "my work on X" does not exempt it. Give each source one investigator with access to the connected tools it needs, and ask each "what's the current state, what's been tried and didn't hold, and what are users still reporting". Run them in parallel with the chat-history mining. Null results are findings. Skip an unavailable MCP and say so. Fold what comes back into the brief. Skip this step only for pure activity recall with no named target ("what did I do this week"), where your own history and live state are the entire answer.
 5. Verify against live state. Take the PRs, branches, and tickets that the mining and the sweep surfaced and check local state with `git` and use `gh` only for GitHub when available; otherwise use the host's source-control connector and report any PR-status gap. When the answer hinges on what an agent actually did (the tools it ran, files it read, errors it hit), read the full conversation record when the host exposes one, not a summary.
 6. Write the brief to the contract below. Group by thread. Stay on the named topic.
 

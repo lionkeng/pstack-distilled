@@ -76,14 +76,6 @@ instructions.
 gate. Unknown mergeability waits for another observation. A stale base
 blocks readiness. Owner approval remains a separate human decision.
 
-Saved multi-phase plans need a `pstack-plan-context` block. Record the
-product trunk separately from the installed instruction paths and their
-content hashes. Choose a recurring host task or bounded active-session
-polling. Validate the plan before arming a task. At execution startup, run
-the checker with `--startup` after creating the progress file and recording
-the recurring handle when needed. The checker verifies local state and
-the declared handle. Verify the host task itself through the host.
-
 ## Upstream sync
 
 Sync upstream and check the result:
@@ -157,10 +149,10 @@ Bun 1.4.2:
 ```sh
 cd skills/poteto-mode/scripts
 bun install --frozen-lockfile
-bun test watch-pr check-plan.test.ts
+bun test watch-pr
 bun run typecheck
 cd ../../..
-bun test tests/runtime/watch-pr-readiness.test.ts tests/runtime/check-plan-portability.test.ts tests/runtime/type-examples.test.ts
+bun test tests/runtime/watch-pr-readiness.test.ts tests/runtime/type-examples.test.ts
 ```
 
 For statechart integration checks, set `JAVA` to a Java executable and
@@ -173,11 +165,29 @@ node --disable-warning=ExperimentalWarning --test --test-concurrency=2 skills/st
 
 The [test workflow](.github/workflows/test.yml) also runs the corpus,
 plain-TLC, configuration fuzz, and differential suites. It copies the
-generated scripts into a temporary directory and installs their test
+generated scripts and references into a temporary directory and installs their test
 dependencies with `tests/runtime/statechart-deps/bun.lock`. Keep that lock
 compatible with the generated statechart `package.json`. Required live
 tests must have Java and TLC available. A skipped live test is incomplete
 verification.
+
+CI runs the Lean 4 tests against recorded facts. It does not install
+Lean. When upstream changes `scripts/lean/`, install the pinned Lean release.
+In the `scripts` folder of a copy of `skills/statechart`, set `LEAN_SYSROOT` to its root and run
+`test/lean-live.test.ts`.
+
+`test/lean-render.test.ts` needs `pele`, `mermaid`, and `jsdom`. When its cache
+is empty, the test installs them with npm, without a lockfile. CI fills that
+cache first from the locks in `tests/runtime/statechart-deps/test-lean-*/`,
+with install scripts disabled. It then runs the tests with npm offline, so a
+missing lock fails the job. Each folder has the name of the cache folder that
+the test uses. When upstream changes a version, the Python suite fails and
+names the folder. Rename the folder, edit its `package.json`, and regenerate
+the lock there:
+
+```sh
+bun install --lockfile-only --ignore-scripts
+```
 
 When upstream changes a corrected passage, inspect the failed exact rule.
 Remove the rule only if upstream now supplies the correction. Otherwise,

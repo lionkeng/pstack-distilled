@@ -11,12 +11,14 @@ metadata:
 ## Portable execution
 
 Use the host's native planning, user-interaction, and delegation capabilities.
-When delegation or parallel execution is unavailable, perform the same
-independent roles sequentially in the current context and then synthesize.
-When model selection is unavailable, use the current model. Treat model-role
-names as capability labels, not vendor identifiers. Access conversation
-history only when the host explicitly exposes it; otherwise use the current
-conversation and durable repository artifacts.
+If parallel execution is unavailable, run workers one at a time.
+If delegation is unavailable, work inline unless a step requires isolation
+or independent review. For such a step, follow its fallback. If it names
+none, do not run the step inline. Report that it did not run.
+If model selection is unavailable, use the current model only for roles
+that permit it. Treat model-role names as capability labels, not vendor
+identifiers. Access conversation history only when the host explicitly
+exposes it. Otherwise use the current conversation and durable repository artifacts.
 
 
 Open a plan or checklist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
@@ -27,7 +29,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Pick the runners from the `arena runners` line in `.pstack/models.md`; without a configured line, use two `auto` seats. `auto` and `inherit-parent` mean omit `model` and use the parent model. Pass a configured model ID only after the host confirms it is available. If it is unavailable or rejected, omit `model` for that seat and say so. Keep the requested number of candidates, even when they share a model. Pick effort and speed only through controls the host exposes. Add runners for distinct design directions; use the same model for generation-bound work when useful.
+3. Pick the runners from the `arena runners` line in `.pstack/models.md`; without a configured line, use three `auto` seats. `auto` and `inherit-parent` mean omit `model` and use the parent model. Pass a configured model ID only after the host confirms it is available. If it is unavailable or rejected, omit `model` for that seat and say so. Keep at least two runners, even when they share a model. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. Pick effort and speed only through controls the host exposes.
 4. Give each candidate its own output location (a git worktree where possible, otherwise `<host-temp-directory>/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
 
 ## Phase B: Fan out
@@ -38,7 +40,11 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, choose one independent judge from the `arena cross-judge pool` line in `.pstack/models.md`; without a configured pool, use `auto`. Pass `model` only for a confirmed available ID. Prefer a different model family when the host explicitly provides family information. Do not infer family from an ID or a role label. If family diversity cannot be confirmed, use an independent judge on an available model or the parent model and report that limit. When delegation is unavailable, apply the judge rubric inline. The judge sees the rubric and candidates by path label, scores each criterion, and recommends a base with rationale. Start judging after candidates finish writing.
+After Phase B, spawn one read-only judge. The judge is never from the parent's vendor.
+
+Try the `arena cross-judge pool` line in `.pstack/models.md` in order. Skip `auto` and `inherit-parent`, which select the parent model. Use the first entry from another vendor. Know a vendor from the host or from a model you recognize. Do not guess it from an unfamiliar ID. When you cannot tell whether any entry comes from another vendor, use the first entry that is not an alias and say that the vendor check did not run. If the host rejects an entry, try the next one. If the pool is absent or holds only aliases, use a model the host offers that you know comes from another vendor.
+
+If delegation is unavailable or no model qualifies, skip Phase C and report that cross-vendor review was unavailable. Never run the judge inline or on the parent model. Continue with your own scoring in Phase D. Otherwise, while you read in Phase D, the judge scores each candidate by path label against each rubric criterion and recommends a base.
 
 ## Phase D: Pick a base
 

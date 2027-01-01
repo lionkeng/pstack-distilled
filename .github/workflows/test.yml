@@ -52,17 +52,16 @@ jobs:
         working-directory: skills/poteto-mode/scripts
         run: bun install --frozen-lockfile
 
-      - name: Test bundled watcher and plan checker
+      - name: Test bundled watcher
         working-directory: skills/poteto-mode/scripts
         run: |
-          bun test watch-pr check-plan.test.ts
+          bun test watch-pr
           bun run typecheck
 
       - name: Test generated runtime and Markdown contracts
         run: >-
           bun test
           tests/runtime/watch-pr-readiness.test.ts
-          tests/runtime/check-plan-portability.test.ts
           tests/runtime/type-examples.test.ts
 
   statechart:
@@ -110,15 +109,28 @@ jobs:
           skills/statechart/scripts/test/cli.test.ts
           tests/runtime/statechart.test.mjs
 
-      - name: Test statechart against live TLC
+      - name: Test statechart against live TLC and recorded Lean facts
         shell: bash
         run: |
           test -x "$JAVA"
           test -s "$TLA2TOOLS"
+          # lean-render.test.ts reuses packages it finds in this cache. Fill it from the
+          # checked-in locks so the test never runs its own unlocked npm install.
+          export XDG_CACHE_HOME="$RUNNER_TEMP/statechart-cache"
+          for deps in tests/runtime/statechart-deps/test-lean-*/; do
+            target="$XDG_CACHE_HOME/statechart/$(basename "$deps")"
+            mkdir -p "$target"
+            cp "$deps/package.json" "$deps/bun.lock" "$target/"
+            (cd "$target" && bun install --frozen-lockfile --ignore-scripts)
+          done
           statechart_test_dir=$(mktemp -d "$RUNNER_TEMP/statechart-tests.XXXXXX")
-          cp -R skills/statechart/scripts "$statechart_test_dir/scripts"
+          cp -R skills/statechart/scripts skills/statechart/references "$statechart_test_dir/"
           cp tests/runtime/statechart-deps/bun.lock "$statechart_test_dir/scripts/bun.lock"
           cd "$statechart_test_dir/scripts"
           bun install --frozen-lockfile --ignore-scripts
+          # An offline npm with an empty cache makes a missing lock fail here, not fetch.
+          npm_config_offline=true npm_config_cache="$RUNNER_TEMP/npm-cache-empty" \
           node --disable-warning=ExperimentalWarning --test --test-concurrency=2 --test-reporter=spec \
-            test/config-fuzz.test.ts test/corpus.test.ts test/plain-tlc.test.ts test/differential.test.ts
+            test/config-fuzz.test.ts test/corpus.test.ts test/plain-tlc.test.ts test/differential.test.ts \
+            test/lean-attribute.test.ts test/lean-cli.test.ts test/lean-deps.test.ts \
+            test/lean-render.test.ts test/lean-steps.test.ts test/lean-view.test.ts

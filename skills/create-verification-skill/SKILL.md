@@ -11,12 +11,14 @@ metadata:
 ## Portable execution
 
 Use the host's native planning, user-interaction, and delegation capabilities.
-When delegation or parallel execution is unavailable, perform the same
-independent roles sequentially in the current context and then synthesize.
-When model selection is unavailable, use the current model. Treat model-role
-names as capability labels, not vendor identifiers. Access conversation
-history only when the host explicitly exposes it; otherwise use the current
-conversation and durable repository artifacts.
+If parallel execution is unavailable, run workers one at a time.
+If delegation is unavailable, work inline unless a step requires isolation
+or independent review. For such a step, follow its fallback. If it names
+none, do not run the step inline. Report that it did not run.
+If model selection is unavailable, use the current model only for roles
+that permit it. Treat model-role names as capability labels, not vendor
+identifiers. Access conversation history only when the host explicitly
+exposes it. Otherwise use the current conversation and durable repository artifacts.
 
 
 Every serious project needs a scripted way to drive the real app and prove behavior: launch it, exercise a feature the way a user would, and capture evidence. This skill generates that as a project-local skill (`<project-skill-directory>/verify-<app>/`) tailored to the repo. You write the generator's output for the next agent, not for a human: it will be read cold, mid-task, by an agent that has never seen the app.

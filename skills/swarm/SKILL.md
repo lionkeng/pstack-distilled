@@ -11,12 +11,14 @@ metadata:
 ## Portable execution
 
 Use the host's native planning, user-interaction, and delegation capabilities.
-When delegation or parallel execution is unavailable, perform the same
-independent roles sequentially in the current context and then synthesize.
-When model selection is unavailable, use the current model. Treat model-role
-names as capability labels, not vendor identifiers. Access conversation
-history only when the host explicitly exposes it; otherwise use the current
-conversation and durable repository artifacts.
+If parallel execution is unavailable, run workers one at a time.
+If delegation is unavailable, work inline unless a step requires isolation
+or independent review. For such a step, follow its fallback. If it names
+none, do not run the step inline. Report that it did not run.
+If model selection is unavailable, use the current model only for roles
+that permit it. Treat model-role names as capability labels, not vendor
+identifiers. Access conversation history only when the host explicitly
+exposes it. Otherwise use the current conversation and durable repository artifacts.
 
 
 ## Start
@@ -32,7 +34,7 @@ Maintain a plan or checklist with one entry per phase before launching anything.
 
 1. State the done predicate and the artifact or report the swarm must return.
 2. Choose the shape. Partition into slices, race N workers on identical briefs, or mix both. For a race or mixed shape, declare `first pass`, `rank all`, or `best-of` before spawning.
-3. Pick the worker model from the `swarm workers` line in `.pstack/models.md`; without a configured line, use `auto`. Omit `model` for `auto` or `inherit-parent`. Pass a configured model ID only after the host confirms it is available; if it is rejected, omit `model` and say so. For a model race, name each confirmed arm before spawning. Use the host's effort and speed controls only when it exposes them.
+3. Pick the worker model from the `swarm workers` line in `.pstack/models.md`; without a configured line, use `auto`. Omit `model` for `auto` or `inherit-parent`. Pass a configured model ID only after the host confirms it is available. If it is unavailable or rejected, omit `model` and say so. For a model race, name each confirmed arm before spawning. Use the host's effort and speed controls only when it exposes them.
 4. Give each worker its own writable output when it writes. When workers verify or measure commits, each brief names the exact SHAs. A measurement brief also names the method (sample count, what one sample is, order). The worker records both in its result.
 
 ## Phase B: Fan out

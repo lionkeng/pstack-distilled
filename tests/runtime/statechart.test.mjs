@@ -20,6 +20,52 @@ function fixture(t, files) {
   return dir;
 }
 
+const cleanProof = path.join(scripts, "test/lean-corpus/Clean");
+
+test("Lean replay rejects a different namespace with the same final name", t => {
+  const dir = fixture(t, {});
+  const r = spawnSync(process.execPath, [
+    path.join(scripts, "statechart.ts"), path.join(cleanProof, "Clean.lean"), "Wrong.main", "--out", "out",
+  ], {
+    cwd: dir, encoding: "utf8", timeout: 30000,
+    env: { ...process.env, STATECHART_LEAN_REPLAY: cleanProof },
+  });
+  assert.equal(r.error, undefined);
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.stderr, /Clean\.main.*do not match requested.*Wrong\.main/);
+  assert.equal(fs.existsSync(path.join(dir, "out")), false);
+});
+
+test("relative LEAN_SYSROOT works when Lean and Lake run in a nested package", t => {
+  const facts = JSON.parse(fs.readFileSync(path.join(cleanProof, "facts.json"), "utf8"));
+  const dir = fixture(t, { "facts.ndjson": JSON.stringify(facts) + "\n" });
+  const bin = path.join(dir, "toolchain", "bin");
+  fs.mkdirSync(bin, { recursive: true });
+  fs.mkdirSync(path.join(dir, "pkg"));
+  fs.writeFileSync(path.join(dir, "pkg", "lakefile.toml"), 'name = "pkg"\n');
+  fs.copyFileSync(path.join(cleanProof, "Clean.lean"), path.join(dir, "pkg", "Clean.lean"));
+  fs.writeFileSync(path.join(bin, "lake"), `#!/bin/sh
+test -x "$LEAN_SYSROOT/bin/lean" && test "$1" = setup-file && test -f "$2" && echo '{}'
+`, { mode: 0o755 });
+  fs.writeFileSync(path.join(bin, "lean"), `#!/bin/sh
+case "$1" in
+  --version) echo 'Lean (version ${facts.lean.slice(1)}, test)' ;;
+  --run) test -f "$5" && cat "$TEST_FACTS" > "$4" ;;
+  *) exit 1 ;;
+esac
+`, { mode: 0o755 });
+  const r = spawnSync(process.execPath, [
+    path.join(scripts, "statechart.ts"), "pkg/Clean.lean", "Clean.main", "--out", "out",
+  ], {
+    cwd: dir, encoding: "utf8", timeout: 30000,
+    env: { ...process.env, STATECHART_LEAN_REPLAY: "", STATECHART_LEAN_EXTRACT_CMD: "",
+      LEAN_SYSROOT: "./toolchain", TEST_FACTS: path.join(dir, "facts.ndjson") },
+  });
+  assert.equal(r.error, undefined);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(fs.readFileSync(path.join(dir, "out", "report.md"), "utf8"), /^# Clean\.main\n/);
+});
+
 function plain(dir, name) {
   assert.ok(process.env.JAVA, "JAVA must name a real Java executable for the live statechart gate");
   assert.ok(process.env.TLA2TOOLS, "TLA2TOOLS must name the pinned TLC jar for the live statechart gate");
