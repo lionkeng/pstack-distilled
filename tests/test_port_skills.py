@@ -10,6 +10,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 import port_skills as port_module  # noqa: E402
+import validate_skills as validate_module  # noqa: E402
 
 
 class SourceMetadataTest(unittest.TestCase):
@@ -200,45 +201,110 @@ class GeneratedRoutingTest(unittest.TestCase):
         text = (PROJECT_ROOT / "skills/poteto-mode/worker.md").read_text(encoding="utf-8")
         self.assertIn("an action outside the operator's stated scope or the host's authorization rules", text)
 
-    def test_direct_delegates_read_worker_then_the_full_mode(self) -> None:
+    def test_every_kickoff_tells_the_agent_to_stop_without_the_worker_rules(self) -> None:
+        first_line = (
+            "`Read <path>/worker.md before anything else. "
+            "If you cannot read it, stop and tell your parent.`"
+        )
         for name in ("SKILL.md", "worker.md"):
             with self.subTest(name=name):
                 text = (PROJECT_ROOT / "skills/poteto-mode" / name).read_text(encoding="utf-8")
-                self.assertRegex(
-                    text,
-                    r"first line.*Read <path>/worker\.md before anything else\..*"
-                    r"direct playbook delegate.*second line.*Read <path>/SKILL\.md in full",
-                )
+                self.assertIn("first line of its kickoff is " + first_line, text)
 
-    def test_how_delegates_one_pass_even_for_narrow_questions(self) -> None:
+    def test_a_playbook_delegate_learns_its_role_from_its_kickoff(self) -> None:
+        text = (PROJECT_ROOT / "skills/poteto-mode/SKILL.md").read_text(encoding="utf-8")
+        second_line = text.split("the second line is `", 1)[1].split("`", 1)[0]
+        self.assertIn("Read <path>/SKILL.md in full before starting the task.", second_line)
+        self.assertIn("If you cannot read it, stop and tell your parent.", second_line)
+        self.assertIn("You are a delegate.", second_line)
+        self.assertIn("The thread that started you runs the playbook", second_line)
+        self.assertIn("Do only the task below.", second_line)
+        subagents = text.split("## Subagents", 1)[1].split("## Writing the reply", 1)[0]
+        self.assertNotIn("The current thread runs the playbook", subagents)
+        self.assertIn("The thread that receives poteto-mode runs the playbook itself", subagents)
+        self.assertIn("A delegate matches no playbook of its own unless its kickoff names one", subagents)
+
+    def test_how_is_explicit_and_delegates_one_pass(self) -> None:
         text = (PROJECT_ROOT / "skills/how/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn('description: "Explicit request or pstack routing only. ', text)
+        self.assertIn('pstack-distilled-activation: "explicit"', text)
         self.assertIn("one read-only worker", text)
         self.assertIn("in the current thread only if delegation is unavailable", text)
         self.assertIn("Do not substantially rewrite it", text)
         self.assertNotIn("For a broad question", text)
 
-    def test_no_prose_requires_isolation_before_pruning(self) -> None:
+    def test_no_prose_checks_the_host_before_it_spends_trials(self) -> None:
         text = (PROJECT_ROOT / "skills/no-prose/SKILL.md").read_text(encoding="utf-8")
         self.assertNotIn("sequentially in the current context", text)
         self.assertIn("3 fresh isolated replicates per condition", text)
-        self.assertIn("a fresh context for each trial", text)
-        self.assertIn("keep all surviving prose", text)
-        self.assertIn("a blinded judge from another vendor", text)
-        self.assertIn("stop before Step 4", text)
+        check = text.index("Check the host before you pick tasks")
+        self.assertLess(check, text.index("1. Pick 1 or 2 representative real tasks"))
+        gate = text[check:].split("1. Pick 1 or 2", 1)[0]
+        self.assertIn("Each trial needs a fresh context, even when trials run one at a time", gate)
+        self.assertIn("No context serves two conditions, or a condition and the judge", gate)
+        self.assertIn("The leak audit needs each trial's conversation record", gate)
+        self.assertIn("Without fresh contexts or conversation records, skip Steps 3 and 4", gate)
+        self.assertIn("Keep the surviving prose", gate)
+        self.assertIn("Select it now per **arena** Phase C", gate)
+        self.assertIn("pre-register a prune rule that the probe tests decide alone", gate)
+        self.assertIn("A contaminated trial does not count toward the prune rule", gate)
 
-    def test_arena_cannot_substitute_a_parent_or_inline_judge(self) -> None:
+    def test_arena_judges_without_a_vendor_check_but_never_on_the_parent(self) -> None:
         arena = (PROJECT_ROOT / "skills/arena/SKILL.md").read_text(encoding="utf-8")
         phase = arena.split("## Phase C:")[1].split("## Phase D:")[0]
-        self.assertIn("a different vendor from the parent", phase)
+        self.assertIn("The judge is never from the parent's vendor", phase)
         self.assertIn("Skip `auto` and `inherit-parent`", phase)
+        self.assertIn(
+            "use the first entry that is not an alias and say that the vendor check did not run",
+            phase,
+        )
+        self.assertNotIn("The host must confirm", phase)
+        self.assertNotIn("Never infer the vendor", phase)
         self.assertIn("skip Phase C", phase)
         self.assertIn("cross-vendor review was unavailable", phase)
-        self.assertNotIn("apply the judge rubric inline", phase)
+        self.assertIn("Never run the judge inline or on the parent model", phase)
         setup = (PROJECT_ROOT / "skills/setup-pstack/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("Parent aliases cannot judge", setup)
         playbook = (PROJECT_ROOT / "skills/poteto-mode/playbooks/eval.md").read_text(encoding="utf-8")
         self.assertNotIn("independent seat on the parent model", playbook)
         self.assertIn("**arena** Phase C", playbook)
+        self.assertIn("Skip the judge when deterministic checks decide the outcome", playbook)
+
+    def test_trail_review_needs_another_vendor_and_never_self_review(self) -> None:
+        text = (PROJECT_ROOT / "skills/show-me-your-work/SKILL.md").read_text(encoding="utf-8")
+        review = text.split("## Cross-model review of the trail", 1)[1].split("## Reviewing the trail", 1)[0]
+        self.assertIn("spawn a subagent on another vendor's model than the one that did the work", review)
+        self.assertIn("Pick it as **arena** Phase C picks its judge", review)
+        self.assertIn("Self-review is not a substitute", review)
+        self.assertIn("If Phase C finds no reviewer, skip this review and say so", review)
+        self.assertIn("`reviewed by <model>`", review)
+        self.assertIn("When no reviewer ran, that line is `not reviewed` with the reason", review)
+        self.assertNotIn("different family", review)
+        self.assertNotIn("self-review only", review)
+
+    def test_an_isolated_step_without_a_fallback_does_not_run_inline(self) -> None:
+        for name in ("arena", "no-prose", "poteto-mode", "swarm"):
+            with self.subTest(skill=name):
+                text = (PROJECT_ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+                section = " ".join(text.split("## Portable execution", 1)[1].split())
+                self.assertIn(
+                    "work inline unless a step requires isolation or independent review. "
+                    "For such a step, follow its fallback. If it names none, do not run the "
+                    "step inline. Report that it did not run.",
+                    section,
+                )
+
+    def test_generated_tree_names_no_grok_or_xai_tooling(self) -> None:
+        self.assertEqual(validate_module.validate_skills(PROJECT_ROOT / "skills"), [])
+        with tempfile.TemporaryDirectory(prefix="pstack-port-test-") as temporary:
+            skill = Path(temporary) / "skills" / "bot"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text(
+                "---\nname: bot\ndescription: Wake a bot.\n---\n\n# Bot\n\nPOST to the Grok Bot webhook.\n",
+                encoding="utf-8",
+            )
+            errors = "\n".join(validate_module.validate_skills(skill.parent))
+            self.assertIn("contains Grok or xAI tooling: 'Grok'", errors)
 
     def test_reflect_reads_only_an_exposed_record(self) -> None:
         text = (PROJECT_ROOT / "skills/reflect/SKILL.md").read_text(encoding="utf-8")

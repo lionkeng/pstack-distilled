@@ -1,9 +1,10 @@
 ---
 name: "how"
-description: "Explains subsystem behavior, runtime flow, or module ownership when asked how code works. Use why for historical rationale."
+description: "Explicit request or pstack routing only. Explains subsystem behavior, runtime flow, or module ownership when asked how code works. Use why for historical rationale."
 license: MIT
 metadata:
   pstack-distilled-origin: "cursor/plugins/pstack/skills/how"
+  pstack-distilled-activation: "explicit"
 ---
 # How
 
@@ -12,7 +13,8 @@ metadata:
 Use the host's native planning, user-interaction, and delegation capabilities.
 If parallel execution is unavailable, run workers one at a time.
 If delegation is unavailable, work inline unless a step requires isolation
-or independent review. Follow that step's fallback instead.
+or independent review. For such a step, follow its fallback. If it names
+none, do not run the step inline. Report that it did not run.
 If model selection is unavailable, use the current model only for roles
 that permit it. Treat model-role names as capability labels, not vendor
 identifiers. Access conversation history only when the host explicitly

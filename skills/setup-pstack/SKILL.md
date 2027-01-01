@@ -12,7 +12,8 @@ metadata:
 Use the host's native planning, user-interaction, and delegation capabilities.
 If parallel execution is unavailable, run workers one at a time.
 If delegation is unavailable, work inline unless a step requires isolation
-or independent review. Follow that step's fallback instead.
+or independent review. For such a step, follow its fallback. If it names
+none, do not run the step inline. Report that it did not run.
 If model selection is unavailable, use the current model only for roles
 that permit it. Treat model-role names as capability labels, not vendor
 identifiers. Access conversation history only when the host explicitly
@@ -39,7 +40,7 @@ Every other value is the user's choice and stays, including every `inherit-paren
 
 **(b) Apply it.** Keep confirmed model IDs unchanged. Set effort through the host's documented control when it exists; never edit an ID to guess an effort level, speed, or family. `auto` and `inherit-parent` keep the parent model and its default effort. Record the choice in the configuration file only when the host can apply it.
 
-**(c) Show the roles and confirm.** Show every role and its configured ID or `auto`, and list each retired line step 2 dropped. Offer only confirmed available IDs, `auto`, and `inherit-parent`. For the panel roles (`arena runners`, `interrogate reviewers`), each entry is one seat. Order the `arena cross-judge pool` by preference. Arena picks one judge from a confirmed different vendor. Parent aliases cannot judge. With only aliases, Arena checks the host's permitted models. If none qualifies, Arena skips the judge and reports the missing review.
+**(c) Show the roles and confirm.** Show every role and its configured ID or `auto`, and list each retired line step 2 dropped. Offer only confirmed available IDs, `auto`, and `inherit-parent`. For the panel roles (`arena runners`, `interrogate reviewers`), each entry is one seat. Order the `arena cross-judge pool` by preference. Arena runs one judge and tries the entries from another vendor in list order, per its Phase C. Parent aliases cannot judge.
 
 ### 4. Validate
 

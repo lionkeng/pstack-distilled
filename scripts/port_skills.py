@@ -26,7 +26,8 @@ PORTABLE_EXECUTION = """## Portable execution
 Use the host's native planning, user-interaction, and delegation capabilities.
 If parallel execution is unavailable, run workers one at a time.
 If delegation is unavailable, work inline unless a step requires isolation
-or independent review. Follow that step's fallback instead.
+or independent review. For such a step, follow its fallback. If it names
+none, do not run the step inline. Report that it did not run.
 If model selection is unavailable, use the current model only for roles
 that permit it. Treat model-role names as capability labels, not vendor
 identifiers. Access conversation history only when the host explicitly
@@ -104,26 +105,6 @@ SEMANTIC_REWRITES: Sequence[Tuple[str, str]] = (
         "questions.",
         "Shape: one or two questions with 4-6 options each; allow multiple selections for category "
         "questions when the host supports it.",
-    ),
-    (
-        "Before handing back, spawn a subagent on another vendor's model than the one that did "
-        "the work. Self-review is not a substitute. The subagent reads the audit trail and the "
-        "run's transcript, then flags what the user should pay attention to. Not a redo of the "
-        "work, a scan for what's suboptimal or risky.",
-        "Before handing back, seek an independent review of the audit trail and conversation "
-        "record when the host supports delegation. Prefer a reviewer on a different model family "
-        "for genuinely fresh eyes. When independent review is unavailable, perform the same "
-        "structured risk scan inline and disclose that it was self-review. This is not a redo of "
-        "the work; it flags what the user should scrutinize.",
-    ),
-    (
-        "Every reply for a run that produced a trail ends with an \"Attention\" section. Lead "
-        "with the reviewer's model on its own line (`reviewed by <model>`), then list each flag "
-        "pointing to specific rows or moments. \"No flags\" is a valid value. The model name is not.",
-        "Every reply for a run that produced a trail ends with an \"Attention\" section. When an "
-        "independent review ran, lead with `reviewed by <model-or-role>`. Otherwise lead with "
-        "`self-review only (independent reviewer unavailable)`. Then list each flag with specific "
-        "evidence. \"No flags\" is valid.",
     ),
     (
         "More when needed: Xcode `DerivedData` and `iOS DeviceSupport`, "

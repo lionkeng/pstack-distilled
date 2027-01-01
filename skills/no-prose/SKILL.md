@@ -13,7 +13,8 @@ metadata:
 Use the host's native planning, user-interaction, and delegation capabilities.
 If parallel execution is unavailable, run workers one at a time.
 If delegation is unavailable, work inline unless a step requires isolation
-or independent review. Follow that step's fallback instead.
+or independent review. For such a step, follow its fallback. If it names
+none, do not run the step inline. Report that it did not run.
 If model selection is unavailable, use the current model only for roles
 that permit it. Treat model-role names as capability labels, not vendor
 identifiers. Access conversation history only when the host explicitly
@@ -41,9 +42,15 @@ If zero prose survives Step 2, or if you are reviewing a single short file whose
 
 ## 3. Run a blinded ablation eval on surviving prose
 
-Follow the Eval playbook in `../poteto-mode/playbooks/eval.md`. Use a fresh context for each trial, even when trials run one at a time. Never share a context between conditions or with the judge.
+Follow the Eval playbook in `../poteto-mode/playbooks/eval.md` for blinding and grading hygiene whenever surviving prose remains to justify.
 
-Pruning requires isolated trials, access to each trial's conversation record for a leak audit, and a blinded judge from another vendor. If any requirement is missing or a run is contaminated, keep all surviving prose. Report the evaluation as inconclusive and stop before Step 4.
+Check the host before you pick tasks, so no trial is wasted.
+
+- Each trial needs a fresh context, even when trials run one at a time. No context serves two conditions, or a condition and the judge.
+- The leak audit needs each trial's conversation record.
+- Grading uses a judge. Select it now per **arena** Phase C.
+
+Without fresh contexts or conversation records, skip Steps 3 and 4. Keep the surviving prose and name what is missing. Without a judge, pre-register a prune rule that the probe tests decide alone, and say that no judge ran. A contaminated trial does not count toward the prune rule.
 
 1. Pick 1 or 2 representative real tasks from the repository, each with an objective rubric and automated stress or probe tests.
 2. Pre-register the prune rule before running any arm. For example, drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions.
@@ -52,7 +59,7 @@ Pruning requires isolated trials, access to each trial's conversation record for
    - Condition B has domain-only instructions.
    - Condition C has minimal root instructions only, with zero skills and zero extra docs.
 4. Audit every run's raw conversation record for actual file opens and leaks. Distinguish files the agent actually opened from files merely sitting in the system prompt, and flag any cross-condition read of git history, sibling branches, or other runs.
-5. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests plus a blinded judge from another vendor selected by **arena** Phase C, counterbalancing order for pairwise comparisons.
+5. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests plus the blinded judge that **arena** Phase C selected, when there is one, counterbalancing order for pairwise comparisons.
 
 ## 4. Report, prune by the rule, and encode failures
 

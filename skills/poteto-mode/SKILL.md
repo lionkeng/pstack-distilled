@@ -22,7 +22,8 @@ opts out.
 Use the host's native planning, user-interaction, and delegation capabilities.
 If parallel execution is unavailable, run workers one at a time.
 If delegation is unavailable, work inline unless a step requires isolation
-or independent review. Follow that step's fallback instead.
+or independent review. For such a step, follow its fallback. If it names
+none, do not run the step inline. Report that it did not run.
 If model selection is unavailable, use the current model only for roles
 that permit it. Treat model-role names as capability labels, not vendor
 identifiers. Access conversation history only when the host explicitly
@@ -38,7 +39,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any agent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. For a direct playbook delegate, the second line is `Read <path>/SKILL.md in full before starting the task.` Then give the goal, the task, and any other skill paths the worker needs.
+- Starting any agent → the first line of its kickoff is `Read <path>/worker.md before anything else. If you cannot read it, stop and tell your parent.`, with `<path>` the absolute path of this skill's folder. For a delegate you start directly for a playbook step, the second line is `Read <path>/SKILL.md in full before starting the task. If you cannot read it, stop and tell your parent. You are a delegate. The thread that started you runs the playbook and owns its checklist. Do only the task below.` Then give the goal, the task, and any other skill paths the worker needs.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
@@ -104,7 +105,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-The current thread runs the playbook. A worker you start directly for a playbook step must read the full mode, including the Principles index, after `worker.md`. If either file is missing, the worker must stop and tell its parent. Routed skills such as `interrogate` and `swarm` define their own worker roles.
+The thread that receives poteto-mode runs the playbook itself. A delegate it starts directly for a playbook step reads `worker.md`, then this file in full, including the Principles index, and does only its assigned task. A delegate matches no playbook of its own unless its kickoff names one. Routed skills such as `interrogate` and `swarm` define their own worker roles. Respect them.
 
 **Defaults for every delegation call.** Run workers concurrently when supported, give each only the access its task needs, and provide file pointers and a clear brief. Use `auto` for every role unless `.pstack/models.md`, which `setup-pstack` writes, supplies a model ID confirmed available in this session. `auto` and `inherit-parent` mean omit `model`. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits and verification read `swarm workers`.
 

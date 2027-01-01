@@ -78,6 +78,7 @@ PORTABILITY_PATTERNS: Sequence[Tuple[str, re.Pattern[str]]] = (
         re.compile(r"nesting works to depth", re.IGNORECASE),
     ),
     ("hard-coded model identifier", MODEL_SLUG_RE),
+    ("Grok or xAI tooling", re.compile(r"\b(?:Grok|xAI)\b")),
 )
 
 

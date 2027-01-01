@@ -13,7 +13,8 @@ metadata:
 Use the host's native planning, user-interaction, and delegation capabilities.
 If parallel execution is unavailable, run workers one at a time.
 If delegation is unavailable, work inline unless a step requires isolation
-or independent review. Follow that step's fallback instead.
+or independent review. For such a step, follow its fallback. If it names
+none, do not run the step inline. Report that it did not run.
 If model selection is unavailable, use the current model only for roles
 that permit it. Treat model-role names as capability labels, not vendor
 identifiers. Access conversation history only when the host explicitly
@@ -39,11 +40,11 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-After Phase B, spawn one read-only judge. The host must confirm that the model is available and has a different vendor from the parent. Never infer the vendor from a model ID.
+After Phase B, spawn one read-only judge. The judge is never from the parent's vendor.
 
-Try the `arena cross-judge pool` in `.pstack/models.md` in order. Skip `auto` and `inherit-parent` because they select the parent model. If the pool is absent or contains only aliases, check the host's permitted models. Use the first eligible model. If the host rejects it, try the next eligible model.
+Try the `arena cross-judge pool` line in `.pstack/models.md` in order. Skip `auto` and `inherit-parent`, which select the parent model. Use the first entry from another vendor. Know a vendor from the host or from a model you recognize. Do not guess it from an unfamiliar ID. When you cannot tell whether any entry comes from another vendor, use the first entry that is not an alias and say that the vendor check did not run. If the host rejects an entry, try the next one. If the pool is absent or holds only aliases, use a model the host offers that you know comes from another vendor.
 
-If delegation or an eligible model is unavailable, skip Phase C and report that cross-vendor review was unavailable. Continue with your own scoring in Phase D. Otherwise, while you read in Phase D, the judge scores each candidate by path label against each rubric criterion and recommends a base.
+If delegation is unavailable or no model qualifies, skip Phase C and report that cross-vendor review was unavailable. Never run the judge inline or on the parent model. Continue with your own scoring in Phase D. Otherwise, while you read in Phase D, the judge scores each candidate by path label against each rubric criterion and recommends a base.
 
 ## Phase D: Pick a base
 
